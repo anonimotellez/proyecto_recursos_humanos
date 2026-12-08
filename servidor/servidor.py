@@ -1,7 +1,12 @@
 import json
 import socket
 
-from operaciones import consultar_empleado, insertar_registros
+from operaciones import (
+    actualizar_empleado,
+    consultar_empleado,
+    insertar_registros,
+    retirar_empleado,
+)
 
 HOST = "127.0.0.1"
 PORT = 5000
@@ -10,7 +15,9 @@ MENU = (
     "\n=== Menú ===\n"
     "1. Insertar registros\n"
     "2. Consultar empleados\n"
-    "3. Salir\n"
+    "3. Retirar empleado\n"
+    "4. Actualizar empleado\n"
+    "5. Salir\n"
     "Elige una opción: "
 )
 
@@ -45,7 +52,7 @@ def main():
             enviar(cliente, {"tipo": "menu", "texto": MENU})
             peticion = recibir(cliente)
 
-            if peticion is None or peticion.get("opcion") == "3":
+            if peticion is None or peticion.get("opcion") == "5":
                 break
 
             if peticion.get("opcion") == "1":
@@ -69,6 +76,33 @@ def main():
 
                 try:
                     resultado = consultar_empleado(consulta.get("filtro", ""))
+                except Exception as error:
+                    resultado = {"error": str(error)}
+
+                enviar(cliente, {"tipo": "resultado", "datos": resultado})
+            elif peticion.get("opcion") == "3":
+                consulta = recibir(cliente)
+                if consulta is None:
+                    break
+                print(f"Consulta recibida: {consulta}")
+
+                try:
+                    resultado = retirar_empleado(consulta.get("filtro", ""))
+                except Exception as error:
+                    resultado = {"error": str(error)}
+
+                enviar(cliente, {"tipo": "resultado", "datos": resultado})
+            elif peticion.get("opcion") == "4":
+                datos = recibir(cliente)
+                if datos is None:
+                    break
+                print(f"Datos recibidos: {datos}")
+
+                try:
+                    resultado = actualizar_empleado(
+                        datos.get("empleado_id"),
+                        datos
+                    )
                 except Exception as error:
                     resultado = {"error": str(error)}
 

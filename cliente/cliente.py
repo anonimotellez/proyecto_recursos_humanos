@@ -60,6 +60,15 @@ def pedir_datos():
     return datos
 
 
+def pedir_entero(mensaje):
+    while True:
+        valor = input(mensaje).strip()
+        try:
+            return int(valor)
+        except ValueError:
+            print("    Debe ser un número entero.")
+
+
 def mostrar_resultado(datos):
     if "error" in datos:
         print(f"\nError: {datos['error']}")
@@ -77,6 +86,7 @@ def mostrar_resultado(datos):
         print(f"  Cargo: {empleado['cargo_nombre']}")
         print(f"  Departamento: {empleado['departamento_nombre']}")
         print(f"  Gerente ID: {empleado['gerente_id']}")
+        print(f"  Activo: {empleado['activo']}")
         return
 
     if "empleado" in datos:
@@ -106,7 +116,7 @@ def main():
                 opcion = input(respuesta["texto"]).strip()
                 enviar(cliente, {"opcion": opcion})
 
-                if opcion == "3":
+                if opcion == "5":
                     print("Hasta luego.")
                     break
 
@@ -117,6 +127,35 @@ def main():
                 elif opcion == "2":
                     filtro = input("ID del empleado: ").strip()
                     enviar(cliente, {"filtro": filtro})
+                    
+                elif opcion == "3":
+                    filtro = input("ID del empleado a retirar: ").strip()
+                    enviar(cliente, {"filtro": filtro})
+
+                elif opcion == "4":
+                    empleado_id = pedir_entero("ID del empleado a actualizar: ")
+
+                    pais_nombre = input("País: ").strip()
+                    while not pais_nombre:
+                        print("    El país es obligatorio.")
+                        pais_nombre = input("País: ").strip()
+
+                    ciudad_nombre = input("Ciudad: ").strip()
+                    while not ciudad_nombre:
+                        print("    La ciudad es obligatoria.")
+                        ciudad_nombre = input("Ciudad: ").strip()
+
+                    localiz_direccion = input("Dirección: ").strip()
+                    while not localiz_direccion:
+                        print("    La dirección es obligatoria.")
+                        localiz_direccion = input("Dirección: ").strip()
+
+                    enviar(cliente, {
+                        "empleado_id": empleado_id,
+                        "pais_nombre": pais_nombre,
+                        "ciudad_nombre": ciudad_nombre,
+                        "localiz_direccion": localiz_direccion,
+                    })
 
             elif tipo == "resultado":
                 mostrar_resultado(respuesta["datos"])
